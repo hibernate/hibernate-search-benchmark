@@ -22,7 +22,8 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '11'
+          # The JMH annotation processor plugin requires Maven to run on Java 17.
+          java-version: '17'
       # Run sequentially because both test suites bind the same container ports.
       - name: Build and test with Search 5
         id: search5
