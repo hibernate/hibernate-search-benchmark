@@ -1,0 +1,32 @@
+# Build and test pull requests and branch pushes.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      # Dependabot updates already run CI through their pull requests.
+      - 'dependabot/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Let the organization move these builds to a dedicated runner fleet.
+    runs-on: ${{ github.event.repository.custom_properties.RUNNER_BENCHMARK || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '11'
+      # Run sequentially because both test suites bind the same container ports.
+      - name: Build and test with Search 5
+        id: search5
+        run: mvn -B -U clean install -Dhsearch.version=5
+      - name: Build and test with Search 6
+        if: success() || (failure() && steps.search5.outcome == 'failure')
+        run: mvn -B -U clean install -Dhsearch.version=6
